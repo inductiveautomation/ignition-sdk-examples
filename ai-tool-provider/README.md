@@ -11,16 +11,17 @@ The provider offers two tools, and each one is built in a different way:
 | `convert_temperature` | A hand-built `ProvidedTool`, made from a `ToolDescription`, a JSON input schema, and a handler. Use this approach when you need full control, such as an `enum`. | Converts a temperature between Celsius, Fahrenheit, and Kelvin.                  |
 
 ## How it works
-1. `ExampleToolProviderGatewayHook` checks that the Catalyst Agent module (`com.inductiveautomation.catalyst.agent`) is
-   installed and running. If it is not, the hook logs a warning and fails setup.
+1. The build declares the Catalyst Agent module (`com.inductiveautomation.catalyst.agent`) as a required dependency, with
+   `<required>true</required>` in `ai-tool-provider-build/pom.xml`. If Catalyst Agent is not installed or not running, the
+   Gateway faults this module and never runs its hook, so the hook does not need a check of its own.
 2. During setup, `AiAgentInstaller` gets the Catalyst Agent module's `PrimitiveProviderRegistry` and registers an
    `ExampleToolProvider` under the module's `PrimitiveId`. On shutdown, it unregisters it.
-3. `AiAgentInstaller` is the only class that the hook calls directly to reach the Catalyst Agent classes. This keeps the 
-   hook from failing with a `NoClassDefFoundError` when the Catalyst Agent module is not installed.
+3. `AiAgentInstaller` keeps the registration code in one place. `ExampleToolProviderGatewayHook` only calls it from
+   `setup()` and `shutdown()`.
 
 The Catalyst Agent module's id is `com.inductiveautomation.catalyst.agent`, but its Java packages are still
-`com.inductiveautomation.ai.agent.*`. The module id is what the build's `<depends>` entry and the hook's module lookup
-use; the package name is only what the imports use.
+`com.inductiveautomation.ai.agent.*`. The module id is what the build's `<depends>` entry uses; the
+package name is only what the imports use.
 
 ## Requirements
 This example requires the Catalyst Agent module, which is available in Ignition 2027.2.0 and later. The example is
@@ -41,8 +42,8 @@ Docker container that maps `8088` to another host port), use that port instead.
    property set to `true`, e.g. by adding `wrapper.java.additional.<n>=-Dignition.allowunsignedmodules=true` to
    `ignition.conf`.
 3. Make sure the Catalyst Core and Catalyst Agent modules are installed and enabled (**Platform > System > Modules**),
-   then install the `.modl` file on the Gateway. If you enable Catalyst Agent after installing this module, restart
-   this module too: it checks for Catalyst Agent only once, when it starts.
+   then install the `.modl` file on the Gateway. If you install or enable Catalyst Agent
+   after this module, restart the Gateway so that both modules load.
 
 ### 2. Check that the tools are registered
 The Catalyst Agent module lists every registered tool provider at `/data/catalyst-agent/primitives`. While you are
@@ -54,11 +55,12 @@ http://localhost:8088/data/catalyst-agent/primitives
 
 The response has one entry per provider. Find the one with `"moduleId": "com.inductiveautomation.ignition.examples.ai-tool-provider"`
 and `"typeId": "example"`. Its `tools` list should contain `list_modules` and `convert_temperature`, with the input
-schema of each one. If the entry is missing, check the Gateway logs for the warning from
-`ExampleToolProviderGatewayHook`, which means the Catalyst Agent module was not installed or was not running.
+schema of each one. If the entry is missing, check whether this module is faulted under
+**Platform > System > Modules**. A Gateway log message that it `depends on` Catalyst Agent means that Catalyst Agent was
+not installed or was not running.
 
 If the page returns `HTTP ERROR 404 Not Found`, the Catalyst Agent module itself is not running, because this URL
-only exists while it is. Enable it under **Platform > System > Modules**, then restart this module.
+only exists while it is. Enable it under **Platform > System > Modules**, then restart the Gateway.
 
 ### 3. Call the tools from an Agent
 An Agent needs a model to talk to, so this path needs an account with an AI model provider.
