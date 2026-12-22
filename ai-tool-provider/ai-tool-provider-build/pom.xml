@@ -25,7 +25,7 @@
             <plugin>
                 <groupId>com.inductiveautomation.ignitionsdk</groupId>
                 <artifactId>ignition-maven-plugin</artifactId>
-                <version>1.1.0</version>
+                <version>1.2.1</version>
 
                 <executions>
                     <execution>
@@ -55,6 +55,7 @@
                         <depend>
                             <scope>G</scope>
                             <moduleId>com.inductiveautomation.catalyst.agent</moduleId>
+                            <required>true</required>
                         </depend>
                     </depends>
 
