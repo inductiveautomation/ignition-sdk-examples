@@ -42,8 +42,12 @@ Docker container that maps `8088` to another host port), use that port instead.
    property set to `true`, e.g. by adding `wrapper.java.additional.<n>=-Dignition.allowunsignedmodules=true` to
    `ignition.conf`.
 3. Make sure the Catalyst Core and Catalyst Agent modules are installed and enabled (**Platform > System > Modules**),
-   then install the `.modl` file on the Gateway. If you install or enable Catalyst Agent
-   after this module, restart the Gateway so that both modules load.
+   then install the `.modl` file on the Gateway with **Install or Upgrade Module**.
+4. The Gateway lists the module under **Quarantined Modules** until its certificate is accepted. Open the module's menu,
+   choose **Review Certificate**, and accept it. Because the module is unsigned, the Gateway also shows the error
+   `No certificate found.`, which you can ignore.
+5. Restart the Gateway. The module should then be listed as **Active**. If you install or enable Catalyst Agent after
+   this module, restart the Gateway again so that both modules load.
 
 ### 2. Check that the tools are registered
 The Catalyst Agent module lists every registered tool provider at `/data/catalyst-agent/primitives`. While you are
