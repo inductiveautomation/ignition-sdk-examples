@@ -1,12 +1,11 @@
 package com.inductiveautomation.ignition.examples.ai.toolprovider.gateway;
 
 import com.inductiveautomation.ai.agent.common.mcp.protocol.ToolHandler.CallToolResult;
-import com.inductiveautomation.ai.agent.common.primitive.PrimitiveProvider;
 import com.inductiveautomation.ai.agent.common.primitive.PrimitiveTool;
 import com.inductiveautomation.ai.agent.common.primitive.Primitives;
+import com.inductiveautomation.ai.agent.common.primitive.ToolProvider;
 import com.inductiveautomation.ai.agent.common.tool.ToolDescription;
 import com.inductiveautomation.ignition.common.ai.ToolParam;
-import com.inductiveautomation.ignition.common.auth.permissions.PermissionsConfig;
 import com.inductiveautomation.ignition.common.gson.JsonArray;
 import com.inductiveautomation.ignition.common.gson.JsonObject;
 import com.inductiveautomation.ignition.common.gson.JsonParser;
@@ -25,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 ///   [ToolParam] annotations and generates the tool's input schema.
 /// - `convert_temperature` is built by hand from a [ToolDescription], a JSON input schema, and a handler. Use this
 ///   approach when you need full control over the schema, such as an `enum`.
-public class ExampleToolProvider implements PrimitiveProvider {
+public class ExampleToolProvider implements ToolProvider {
 
     private final GatewayContext context;
     private final List<ProvidedTool> tools;
@@ -156,8 +155,7 @@ public class ExampleToolProvider implements PrimitiveProvider {
                 result.addProperty("value", rounded);
                 result.addProperty("unit", args.get("to").getAsString());
                 return new CallToolResult(result);
-            },
-            PermissionsConfig.of(PermissionsConfig.Type.AllOf)
+            }
         );
     }
 

@@ -107,8 +107,10 @@ the MCP client calls the tools directly.
    accepted over HTTPS.
 3. Connect an MCP client to the server using the Streamable HTTP transport. For example, with the
    [MCP Inspector](https://github.com/modelcontextprotocol/inspector):
-   1. Run `npx @modelcontextprotocol/inspector`.
+   1. Run `npx @modelcontextprotocol/inspector@latest`.
    2. Set the URL to `http://localhost:8088/data/catalyst-agent/mcp-servers/example`.
    3. Add the header `X-Ignition-API-Token` with your API key as its value.
+   4. In the server's settings, under **Options**, set **Protocol Era** to **Modern (2026-07-28, sessionless)**. The
+      Inspector uses an older protocol version by default, and the Gateway rejects it with `Unsupported protocol version`.
 4. List the server's tools. `list_modules` and `convert_temperature` should be listed. Call `convert_temperature`
    with `value` = `100`, `from` = `C`, and `to` = `F`. The result should be `{"value":212.0,"unit":"F"}`.
